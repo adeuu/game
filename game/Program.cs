@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Media;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,43 +13,40 @@ namespace game
     {
         static void Main(string[] args)
         {
-            string playerName;
-            string playerClass;
-            int playerHP = 100;
-            int playerMaxHP = 100;
-            int playerDamage = 10;
-            int playerGold = 0;
-
+            Player player = new Player("", "", 100, 100, 10, 0);
+            
+            
+            
             string[] enemies = { "Goblin", "Orc", "Dragon" };
 
             Console.WriteLine("Goblin Warrior");
 
             Console.WriteLine("Enter your name:");
-            playerName = Console.ReadLine();
+            player.Name = Console.ReadLine();
 
             Console.WriteLine("Choose class: 1) Warrior 2) Mage");
             string choice = Console.ReadLine();
 
             if (choice == "1")
             {
-                playerClass = "Warrior";
-                playerHP = 120;
-                playerMaxHP = 120;
-                playerDamage = 15;
+                player.ClassType = "Warrior";
+                player.HP = 120;
+                player.MaxHP = 120;
+                player.Damage = 15;
 
            }
             else
             {
-                playerClass = "Mage";
-                playerHP = 80;
-                playerMaxHP = 80;
-                playerDamage = 20;
+                player.ClassType = "Mage";
+                player.HP = 80;
+                player.MaxHP = 80;
+                player.Damage = 20;
             }
-            Console.WriteLine($"Welcome {playerName} the {playerClass}!");
+            Console.WriteLine($"Welcome {player.Name} the {player.ClassType}!");
 
             // Main game loop
             bool playing = true;
-            while (playing && playerHP > 0)
+            while (playing && player.HP > 0)
             {
                 Console.WriteLine("\nWhat do you want to do?");
                 Console.WriteLine("1. Fight enemy");
@@ -62,12 +61,10 @@ namespace game
                         FightEnemy();
                         break;
                     case "2":
-                        playerHP = playerMaxHP;
-                        Console.WriteLine("you have rest and recover all Hp");
-                        break;
+                        Rest();
+                         break;
                     case "3":
-                        Console.WriteLine($"HP: {playerHP}/{playerMaxHP}");
-                        Console.WriteLine($"Gold: {playerGold}");
+                        ShowStatus();
                         break;
                     case "4":
                         playing = false;
@@ -82,7 +79,7 @@ namespace game
 
             }
 
-            if (playerHP <= 0)
+            if (player.HP <= 0)
             {
                 Console.WriteLine("Game Over! you have been defeated.");
 
@@ -91,17 +88,12 @@ namespace game
 
             void FightEnemy()
             {
-                Random random = new Random();
-                string enemy = enemies[random.Next(enemies.Length)];
-                int enemyHP = 30;
-                int enemyDamage = 5;
-                int reward = random.Next(5, 15);
+                Enemy enemy = CreateEnemy(); 
+               Console.WriteLine($"A wild {enemy.Name} appears!");
 
-                Console.WriteLine($"A wild {enemy} appears!");
-
-                while (enemyHP > 0 && playerHP > 0)
+                while (enemy.HP > 0 && player.HP > 0)
                 {
-                    Console.WriteLine($"\n{enemy} HP: {enemy}");
+                    Console.WriteLine($"\n{enemy.Name} HP: {enemy.HP}");
                     Console.WriteLine("1. Attack");
                     Console.WriteLine("2. Run2");
 
@@ -109,8 +101,8 @@ namespace game
 
                     if (battleChoice == "1")
                     {
-                        enemyHP -= playerDamage;
-                        Console.WriteLine($"you hit the {enemy} for {playerDamage} damage!");
+                        enemy.HP -= player.Damage;
+                        Console.WriteLine($"you hit the {enemy.Name} for {player.Damage} damage!");
 
                     }
                     else if (battleChoice == "2")
@@ -120,23 +112,79 @@ namespace game
 
                     }
 
-                    if (enemyHP > 0)
+                    if (enemy.HP > 0)
                     {
-                        playerHP -= enemyDamage;
-                        Console.WriteLine($"The {enemy} hits you for {enemyDamage} damage!");
+                        player.HP -= enemy.Damage;
+                        Console.WriteLine($"The {enemy.Name} hits you for {enemy.Damage} damage!");
 
                     }
                 }
                 
-                if (enemyHP <= 0)
+                if (enemy.HP <= 0)
                 {
-                    playerGold += reward;
-                    Console.WriteLine($"you defeated the {enemy} and found {reward} gold!");
+                    player.Gold += enemy.Reward;
+                    Console.WriteLine($"you defeated the {enemy.Name} and found {enemy.Reward} gold!");
                 }
 
             }
+            //met 1
+            Enemy CreateEnemy()
+            {
+                Random random = new Random();
+                string enemyName = enemies[random.Next(enemies.Length)];
+                int reward = random.Next(5, 15);
+                return new Enemy(enemyName, 30, 5, reward);
+            }
+            // met 2
+            void Rest()
+            {
+                player.HP = player.MaxHP;
+                Console.WriteLine("you have rested and recovered all your HP!");
+            }
+            // met 3
+            void ShowStatus()
+            {
+                Console.WriteLine($"HP: {player.HP}/{player.MaxHP}");
+                Console.WriteLine($"Gold: {player.Gold}");
+            
+            }
 
+        }
+    }
+    // PLAYER CLASS
+    class  Player
+    { 
+        public string Name;
+        public string ClassType;
+        public int HP;
+        public int MaxHP;
+        public int Damage;
+        public int Gold;
 
+        public Player(string name , string classType, int hp, int maxHP, int damage, int gold)
+        {
+            Name = name;
+            ClassType = classType;
+            HP = hp;
+            MaxHP = maxHP;
+            Damage = damage;
+            Gold = gold;
+        }
+    }
+    // ENEMY CLASS
+     class Enemy 
+    {
+        public string Name;
+        public int HP;
+        public int Damage;
+        public int Reward;
+
+        public Enemy(string name, int hp, int damage, int reward)
+        {
+            Name = name;
+            HP = hp;
+            Damage = damage;
+            Reward = reward;
         }
     }
 }
